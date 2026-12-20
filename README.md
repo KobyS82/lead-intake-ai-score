@@ -32,7 +32,7 @@ urgent ones get seen first.
 | False alerts | 0 non-hot leads alerted. 12 alert emails went out for 10 hot leads: 2 duplicates from batch runs (see Limits) |
 | Duplicates caught | 4 of 5 (30 submissions became 26 contacts). T20 needs a phone match: see Limits |
 | Time from form to alert | 2 min 42 s for the whole batch of 30 leads, start to finish |
-| AI cost for the 30 leads | $0.00042 |
+| AI cost for the 30 leads | $0.0042 |
 
 What it got wrong and what I changed:
 - Deadlines in the messages were being judged against today's date, so some real hot leads looked expired. The
