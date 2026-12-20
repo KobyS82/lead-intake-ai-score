@@ -1,0 +1,147 @@
+{
+  "name": "Lead weekly summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6bcb323b-04c0-4dea-9790-17b3b46fc981",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'createdate', operator: 'GTE', value: String(Date.now() - 7*24*60*60*1000) }] }], properties: ['lead_tier', 'email_status'], limit: 100 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f0dfe82a-e611-4839-84f3-6897f1f1876a",
+      "name": "Get last 7 days",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "LEwtyv3AS5KBdlXG",
+          "name": "HubSpot Service Key account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\nconst c = { hot: 0, warm: 0, cold: 0, spam: 0, other: 0 };\nlet bad = 0;\nfor (const r of results) {\n  const t = (r.properties.lead_tier || '').toLowerCase();\n  if (t in c) c[t]++; else c.other++;\n  if (r.properties.email_status && r.properties.email_status !== 'valid') bad++;\n}\nconst total = results.length;\nreturn [{ json: { total, ...c, bad,\n  text: `Weekly lead summary (last 7 days)\\n\\nNew leads: ${total}\\nHot: ${c.hot}\\nWarm: ${c.warm}\\nCold: ${c.cold}\\nSpam: ${c.spam}\\nOther/error: ${c.other}\\n\\nEmail missing or invalid (needs a human): ${bad}` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6a0b961c-6a6e-401f-bb3c-72ec47c99606",
+      "name": "Count by tier"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "=Weekly lead summary: {{ $json.total }} new, {{ $json.hot }} hot",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "86d60bd0-7b14-4d02-b949-d73a0dea198c",
+      "name": "Send an Email",
+      "webhookId": "4a44f84c-f808-41a9-aff1-c6a24b0325fe",
+      "credentials": {
+        "smtp": {
+          "id": "vNDTI0MIwFJyfM0l",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get last 7 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get last 7 days": {
+      "main": [
+        [
+          {
+            "node": "Count by tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count by tier": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "mmBotAlerts00001",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9003b986-c53f-4b41-8369-d3784de314af",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d4f7008e4511184f675f5e41341c67ce5e1a0b4be5ebde0a2bf6a994283da648"
+  },
+  "nodeGroups": [],
+  "id": "IbwgC4ioMwUDOQzu",
+  "tags": []
+}
