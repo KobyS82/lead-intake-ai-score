@@ -5,6 +5,24 @@ HubSpot (free CRM), hot leads trigger an email alert, and a summary goes out eve
 
 All data in this repo is fake.
 
+## Demo video
+
+[Watch the demo (about 50 seconds)](video/demo.mp4)
+
+<details><summary>Transcript (the video has captions and no sound)</summary>
+
+- 0:00 Lead intake: a web form feeds n8n, and Claude scores each lead
+- 0:03 A test lead comes in: a burst pipe, needs someone today
+- 0:11 n8n runs: Claude tags the lead and saves it to HubSpot
+- 0:15 HubSpot: the new contact is tagged hot, with a reason
+- 0:23 A hot lead sends an email alert
+- 0:25 Next: a spam form that orders the AI to mark it HOT
+- 0:38 The workflow runs again
+- 0:41 It is tagged spam. The instruction was ignored
+- 0:49 Hot leads are alerted right away. All test data is fake
+
+</details>
+
 ## The problem
 Small businesses get leads mixed in with spam, and urgent ones can sit unread. This sorts them as they arrive so the
 urgent ones get seen first.
